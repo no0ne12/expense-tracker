@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>My Expenses</h2>
+
+<div class="row mt-3 mb-4">
+    <div class="col-md-4">
+        <div class="card text-bg-primary">
+            <div class="card-body">
+                <h6>Total Spent</h6>
+                <h3>${{ "%.2f"|format(total) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-bg-success">
+            <div class="card-body">
+                <h6>Number of Expenses</h6>
+                <h3>{{ expenses|length }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-bg-warning">
+            <div class="card-body">
+                <h6>Average</h6>
+                <h3>
+                    {% if expenses|length > 0 %}
+                        ${{ "%.2f"|format(total / expenses|length) }}
+                    {% else %}
+                        $0.00
+                    {% endif %}
+                </h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mb-3">
+    <strong>Filter by category:</strong>
+    <a href="{{ url_for('home') }}" class="btn btn-sm btn-outline-secondary">All</a>
+    {% for c in categories %}
+        <a href="{{ url_for('filter_by_category', cat=c) }}" class="btn btn-sm btn-outline-secondary">{{ c }}</a>
+    {% endfor %}
+</div>
+
+{% if selected %}
+    <p>Showing: <strong>{{ selected }}</strong></p>
+{% endif %}
+
+{% if expenses %}
+<table class="table table-striped table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for e in expenses %}
+        <tr>
+            <td>{{ e.date }}</td>
+            <td>{{ e.description }}</td>
+            <td><span class="badge bg-secondary">{{ e.category }}</span></td>
+            <td>${{ "%.2f"|format(e.amount) }}</td>
+            <td>
+                <a href="{{ url_for('edit', expense_id=e.expense_id) }}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{{ url_for('delete', expense_id=e.expense_id) }}" class="btn btn-sm btn-danger"
+                   onclick="return confirm('Are you sure you want to delete this?')">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No expenses to show. <a href="{{ url_for('add') }}">Add one now</a>.</p>
+{% endif %}
+
+{% endblock %}
